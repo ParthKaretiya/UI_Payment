@@ -14,20 +14,42 @@ interface SwipeToSendProps {
 function PixelArrowIcon({ muted = false }: { muted?: boolean }) {
   return (
     <svg
-      width="18"
+      width="16"
       height="14"
-      viewBox="0 0 18 14"
-      fill="none"
+      viewBox="0 0 16 14"
+      fill="currentColor"
       aria-hidden="true"
       className={muted ? 'text-[#B4B4B8]' : 'text-[#111111]'}
     >
-      <path
-        d="M2 7H14.5M14.5 7L10 2.5M14.5 7L10 11.5"
-        stroke="currentColor"
-        strokeWidth="2.1"
-        strokeLinecap="square"
-        strokeLinejoin="miter"
-      />
+      {/* Crisp 5-column pixel-stepped arrow matching reference */}
+      <rect x="2" y="6" width="2" height="2" rx="0.3" />
+      <rect x="4.5" y="6" width="2" height="2" rx="0.3" />
+      <rect x="7" y="6" width="2" height="2" rx="0.3" />
+      <rect x="9.5" y="6" width="2" height="2" rx="0.3" />
+      <rect x="12" y="6" width="2" height="2" rx="0.3" />
+      <rect x="9.5" y="3.5" width="2" height="2" rx="0.3" />
+      <rect x="7" y="1" width="2" height="2" rx="0.3" />
+      <rect x="9.5" y="8.5" width="2" height="2" rx="0.3" />
+      <rect x="7" y="11" width="2" height="2" rx="0.3" />
+    </svg>
+  )
+}
+
+function PixelChevronIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      width="7"
+      height="11"
+      viewBox="0 0 7 11"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <rect x="0.5" y="0.5" width="1.8" height="1.8" rx="0.3" />
+      <rect x="2.5" y="2.5" width="1.8" height="1.8" rx="0.3" />
+      <rect x="4.5" y="4.5" width="1.8" height="1.8" rx="0.3" />
+      <rect x="2.5" y="6.5" width="1.8" height="1.8" rx="0.3" />
+      <rect x="0.5" y="8.5" width="1.8" height="1.8" rx="0.3" />
     </svg>
   )
 }
@@ -150,56 +172,57 @@ export function SwipeToSend({
         disabled ? 'bg-[#E5E5E7]' : 'bg-[#111111]'
       }`}
     >
-      {/* Floating green money bills during 'sending' state */}
+      {/* Floating green money bills flowing left -> right during 'sending' state */}
       {status === 'sending' && (
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-          <FloatingDollarBill className="animate-bill-a absolute bottom-1 left-[52%] h-5 w-9 opacity-95" />
-          <FloatingDollarBill className="animate-bill-b absolute bottom-0 left-[38%] h-4 w-7 opacity-80" />
-          <FloatingDollarBill className="animate-bill-c absolute bottom-2 left-[60%] h-3.5 w-6 opacity-70" />
+        <div
+          className="pointer-events-none absolute inset-y-0 left-2 right-[82px] overflow-hidden"
+          aria-hidden="true"
+        >
+          <FloatingDollarBill className="animate-bill-a absolute left-0 top-4 h-5 w-9" />
+          <FloatingDollarBill className="animate-bill-b absolute left-0 top-2 h-4 w-7" />
+          <FloatingDollarBill className="animate-bill-c absolute left-0 top-6 h-3.5 w-6" />
+          <FloatingDollarBill className="animate-bill-d absolute left-0 top-3 h-4.5 w-8" />
         </div>
       )}
 
       {/* Single-line centered prompt / status text */}
       {status === 'idle' && (
         <div
-          className="pointer-events-none absolute inset-y-0 left-[80px] right-4 flex items-center justify-center gap-1.5 transition-opacity duration-150"
+          className="pointer-events-none absolute inset-y-0 left-[84px] right-4 flex items-center justify-center gap-2 transition-opacity duration-150"
           style={{ opacity: Math.max(0, 1 - progress * 1.65) }}
         >
           <span
-            className={`whitespace-nowrap text-[13.5px] font-medium tracking-[-0.01em] transition-colors duration-200 ${
+            className={`whitespace-nowrap text-[14px] font-medium tracking-[-0.015em] transition-colors duration-200 ${
               disabled ? 'text-[#A1A1AA]' : 'text-white'
             }`}
           >
             {disabled ? disabledLabel : `Swipe to send $${amountLabel}`}
           </span>
           {!disabled && (
-            <span
-              className="flex shrink-0 items-center text-[13px] font-semibold tracking-tight text-white/65"
-              aria-hidden="true"
-            >
-              <span className="animate-chevron-1">›</span>
-              <span className="animate-chevron-2">›</span>
-              <span className="animate-chevron-3">›</span>
+            <span className="flex shrink-0 items-center gap-[2px] text-white/75" aria-hidden="true">
+              <PixelChevronIcon className="animate-chevron-1" />
+              <PixelChevronIcon className="animate-chevron-2" />
+              <PixelChevronIcon className="animate-chevron-3" />
             </span>
           )}
         </div>
       )}
 
       {status === 'sending' && (
-        <div className="animate-status-fade pointer-events-none absolute inset-y-0 left-4 right-[80px] flex items-center justify-center">
-          <span className="relative z-10 whitespace-nowrap text-[13.5px] font-medium tracking-[-0.01em] text-white">
+        <div className="animate-status-fade pointer-events-none absolute inset-y-0 left-4 right-[84px] flex items-center justify-center">
+          <span className="relative z-10 whitespace-nowrap text-[14px] font-medium tracking-[-0.015em] text-white">
             Sending to {recipientFirstName}...
           </span>
         </div>
       )}
 
       {status === 'sent' && (
-        <div className="animate-status-fade pointer-events-none absolute inset-y-0 left-4 right-[80px] flex items-center justify-center">
+        <div className="animate-status-fade pointer-events-none absolute inset-y-0 left-4 right-[84px] flex items-center justify-center">
           <div className="animate-check-pop relative z-10 flex items-center gap-2 text-white">
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[#111111]">
               <Check className="h-3.5 w-3.5 stroke-[2.8]" />
             </span>
-            <span className="whitespace-nowrap text-[13.5px] font-semibold tracking-[-0.01em]">
+            <span className="whitespace-nowrap text-[14px] font-medium tracking-[-0.015em]">
               Sent ${amountLabel}
             </span>
           </div>
@@ -231,7 +254,7 @@ export function SwipeToSend({
             ? 'transform 40ms linear'
             : 'transform 420ms cubic-bezier(0.32, 0.72, 0, 1)',
         }}
-        className={`relative z-10 flex h-[50px] w-[72px] shrink-0 touch-none items-center justify-center rounded-full bg-white shadow-[0_2px_10px_rgba(0,0,0,0.18)] will-change-transform focus:outline-none ${
+        className={`relative z-10 flex h-[50px] w-[78px] shrink-0 touch-none items-center justify-center rounded-full bg-white shadow-[0_2px_10px_rgba(0,0,0,0.18)] will-change-transform focus:outline-none ${
           disabled || status !== 'idle'
             ? 'cursor-default'
             : 'cursor-grab active:cursor-grabbing'

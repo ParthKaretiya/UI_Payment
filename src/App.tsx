@@ -213,10 +213,10 @@ export function App() {
   const amountLength = formattedAmount.length
   const amountSizeClass =
     amountLength >= 10
-      ? 'text-[46px]'
+      ? 'text-[48px]'
       : amountLength >= 8
-        ? 'text-[56px]'
-        : 'text-[68px]'
+        ? 'text-[58px]'
+        : 'text-[72px]'
 
   return (
     <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#E5E5E7] sm:p-5">
@@ -294,7 +294,7 @@ export function App() {
             <ChevronLeft className="h-5 w-5 stroke-[2]" />
           </button>
 
-          <h1 className="text-[16px] font-semibold tracking-[-0.015em] text-[#111111]">
+          <h1 className="text-[16.5px] font-medium tracking-[-0.02em] text-[#111111]">
             Send money
           </h1>
 
@@ -313,27 +313,27 @@ export function App() {
           </button>
         </header>
 
-        {/* Hero Amount Display — Larger & Vertically Centered $ */}
+        {/* Hero Amount Display — Exact Reference Proportions */}
         <section
           aria-label="Amount"
-          className="flex flex-col items-center justify-center px-4 pb-5 pt-5"
+          className="flex flex-col items-center justify-center px-4 pb-5 pt-6"
         >
           <div className="flex items-center justify-center gap-1.5">
-            <span className="text-[38px] font-semibold leading-none text-[#9A9A9E]">
+            <span className="text-[36px] font-medium leading-none text-[#9A9A9E]">
               $
             </span>
             <span
-              className={`font-semibold leading-none tracking-[-0.04em] tabular-nums text-[#111111] transition-all duration-150 ${amountSizeClass}`}
+              className={`font-medium leading-none tracking-[-0.04em] tabular-nums text-[#111111] transition-all duration-150 ${amountSizeClass}`}
             >
               {formattedAmount}
             </span>
             <span
               aria-hidden="true"
-              className="animate-caret ml-0.5 h-[52px] w-[2.5px] rounded-full bg-[#111111]"
+              className="animate-caret ml-0.5 h-[56px] w-[2px] rounded-full bg-[#111111]/75"
             />
           </div>
 
-          <p className="mt-2.5 text-[12.5px] font-normal tracking-[-0.01em] text-[#8E8E93]">
+          <p className="mt-3 text-[13px] font-normal tracking-[-0.01em] text-[#8E8E93]">
             {isInsufficientBalance ? (
               <span className="font-medium text-[#111111]">
                 Insufficient balance · $

@@ -23,9 +23,9 @@ export function IPhoneKeypad({
   return (
     <section
       aria-label="Numeric keypad"
-      className="mt-3 flex flex-1 flex-col justify-center px-6 pb-1"
+      className="mt-2 flex flex-1 flex-col justify-start px-6 pt-5"
     >
-      <div className="grid grid-cols-3 gap-x-5 gap-y-2.5">
+      <div className="grid grid-cols-3 gap-x-5 gap-y-4">
         {KEY_ROWS.flat().map((key) => {
           if (key === 'back') {
             return (
@@ -37,7 +37,7 @@ export function IPhoneKeypad({
                 aria-label="Backspace"
                 className="flex h-[52px] items-center justify-center rounded-2xl text-[#111111] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-black/[0.04] active:scale-[0.88] active:bg-black/[0.08] disabled:opacity-40"
               >
-                <Delete className="h-[22px] w-[22px] stroke-[1.8]" />
+                <Delete className="h-[22px] w-[22px] stroke-[1.75]" />
               </button>
             )
           }
@@ -48,7 +48,7 @@ export function IPhoneKeypad({
               type="button"
               disabled={disabled}
               onClick={() => (key === '.' ? onDecimal() : onDigit(key))}
-              className="flex h-[52px] items-center justify-center rounded-2xl text-[27px] font-normal tracking-tight tabular-nums text-[#111111] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-black/[0.04] active:scale-[0.88] active:bg-black/[0.08] disabled:opacity-40"
+              className="flex h-[52px] items-center justify-center rounded-2xl text-[28px] font-normal tracking-tight tabular-nums text-[#111111] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-black/[0.04] active:scale-[0.88] active:bg-black/[0.08] disabled:opacity-40"
             >
               {key}
             </button>

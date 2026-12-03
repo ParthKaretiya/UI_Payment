@@ -185,11 +185,11 @@ export function RecipientCard({
       >
         {/* Top Send to row */}
         <div className="mb-3.5 flex items-center justify-between px-0.5">
-          <span className="text-[13px] font-medium text-[#71717A]">Send to</span>
+          <span className="text-[13px] font-normal text-[#71717A]">Send to</span>
           {selectedContact && (
             <span
               key={`name-${selectedContact.id}`}
-              className="animate-chooser-zoom-in text-[13px] font-semibold tracking-[-0.01em] text-[#111111]"
+              className="animate-chooser-zoom-in text-[13px] font-medium tracking-[-0.01em] text-[#111111]"
             >
               {selectedContact.name}
             </span>
@@ -302,10 +302,10 @@ export function RecipientCard({
           >
             <div className="mb-3 flex items-start justify-between">
               <div>
-                <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#111111]">
+                <h2 className="text-[15.5px] font-medium tracking-[-0.015em] text-[#111111]">
                   Choose recipient
                 </h2>
-                <p className="mt-0.5 text-[12px] text-[#52525B]">
+                <p className="mt-0.5 text-[12px] font-normal text-[#71717A]">
                   Tap a face to send ${amountLabel}
                 </p>
               </div>
