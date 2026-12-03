@@ -84,7 +84,10 @@ export function App() {
   const [scanPulse, setScanPulse] = useState(false)
   const [sentNotification, setSentNotification] =
     useState<SentNotification | null>(null)
+  const [isDismissingNotification, setIsDismissingNotification] =
+    useState(false)
   const notifyTimerRef = useRef<number | null>(null)
+  const notifyExitTimerRef = useRef<number | null>(null)
 
   const numericAmount = parseFloat(rawAmount) || 0
   const formattedAmount = formatDisplayAmount(rawAmount)
@@ -146,6 +149,22 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [handleDigit, handleDecimal, handleBackspace])
 
+  const dismissNotificationSmoothly = useCallback(() => {
+    if (notifyTimerRef.current !== null) {
+      window.clearTimeout(notifyTimerRef.current)
+      notifyTimerRef.current = null
+    }
+    if (notifyExitTimerRef.current !== null) {
+      window.clearTimeout(notifyExitTimerRef.current)
+    }
+    setIsDismissingNotification(true)
+    notifyExitTimerRef.current = window.setTimeout(() => {
+      setSentNotification(null)
+      setIsDismissingNotification(false)
+      notifyExitTimerRef.current = null
+    }, 270)
+  }, [])
+
   const handleSwipeComplete = () => {
     if (!canSend || !selectedContact || sendStatus !== 'idle') return
     const currentRecipient = selectedContact
@@ -159,6 +178,10 @@ export function App() {
       if (notifyTimerRef.current !== null) {
         window.clearTimeout(notifyTimerRef.current)
       }
+      if (notifyExitTimerRef.current !== null) {
+        window.clearTimeout(notifyExitTimerRef.current)
+      }
+      setIsDismissingNotification(false)
       setSentNotification({
         id: Date.now(),
         amount: currentFormattedAmount,
@@ -166,21 +189,23 @@ export function App() {
         variant: currentRecipient.variant,
       })
       notifyTimerRef.current = window.setTimeout(() => {
-        setSentNotification(null)
-        notifyTimerRef.current = null
-      }, 4000)
+        dismissNotificationSmoothly()
+      }, 3800)
 
       window.setTimeout(() => {
         setSendStatus('idle')
         setSelectedContact(null)
-      }, 1400)
-    }, 1500)
+      }, 1350)
+    }, 1450)
   }
 
   useEffect(() => {
     return () => {
       if (notifyTimerRef.current !== null) {
         window.clearTimeout(notifyTimerRef.current)
+      }
+      if (notifyExitTimerRef.current !== null) {
+        window.clearTimeout(notifyExitTimerRef.current)
       }
     }
   }, [])
@@ -203,7 +228,9 @@ export function App() {
             key={sentNotification.id}
             role="status"
             aria-live="polite"
-            className="animate-notify-down ios-glass-notification absolute left-3.5 right-3.5 top-3 z-40 flex items-center justify-between gap-3 overflow-hidden rounded-[24px] px-3.5 py-2.5"
+            className={`ios-glass-notification absolute left-3.5 right-3.5 top-3 z-40 flex items-center justify-between gap-3 overflow-hidden rounded-[24px] px-3.5 py-2.5 ${
+              isDismissingNotification ? 'animate-notify-up' : 'animate-notify-down'
+            }`}
           >
             {/* Subtle iOS glass color refraction behind notification */}
             <div
@@ -241,9 +268,9 @@ export function App() {
 
             <button
               type="button"
-              onClick={() => setSentNotification(null)}
+              onClick={dismissNotificationSmoothly}
               aria-label="Dismiss notification"
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-black/[0.06] text-[#52525B] transition hover:bg-black/[0.12] hover:text-[#111111]"
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-black/[0.06] text-[#52525B] transition-all duration-200 hover:bg-black/[0.12] hover:text-[#111111] active:scale-90"
             >
               <X className="h-3.5 w-3.5" />
             </button>

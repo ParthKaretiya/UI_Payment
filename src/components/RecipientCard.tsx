@@ -1,5 +1,5 @@
 import { Plus, Search, X } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Contact, SendStatus } from '../types/payment'
 import { ContactAvatar } from './ContactAvatar'
 import { SwipeToSend } from './SwipeToSend'
@@ -45,6 +45,11 @@ export function RecipientCard({
   const [showAll, setShowAll] = useState(false)
   const [leavingContactId, setLeavingContactId] = useState<string | null>(null)
   const [isClosingSelected, setIsClosingSelected] = useState(false)
+
+  const baseCardRef = useRef<HTMLElement | null>(null)
+  const chooserCardRef = useRef<HTMLElement | null>(null)
+  const [wrapperHeight, setWrapperHeight] = useState<number | undefined>(undefined)
+
   const transitionTimerRef = useRef<number | null>(null)
 
   useEffect(() => {
@@ -54,6 +59,30 @@ export function RecipientCard({
       }
     }
   }, [])
+
+  const chooserActive = !selectedContact && isChooserOpen
+
+  // Smoothly track active card height so the keypad below glides instead of snapping
+  useLayoutEffect(() => {
+    const targetEl =
+      chooserActive && !isClosingChooser
+        ? chooserCardRef.current
+        : baseCardRef.current
+
+    if (!targetEl) return
+
+    const updateHeight = () => {
+      setWrapperHeight(targetEl.offsetHeight)
+    }
+
+    updateHeight()
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(updateHeight)
+      observer.observe(targetEl)
+      return () => observer.disconnect()
+    }
+  }, [chooserActive, isClosingChooser, selectedContact, showAll, query])
 
   const filteredContacts = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -98,7 +127,7 @@ export function RecipientCard({
       setIsChooserOpen(false)
       setQuery('')
       transitionTimerRef.current = null
-    }, 220)
+    }, 260)
   }
 
   const handleChooseContact = (contact: Contact) => {
@@ -112,7 +141,7 @@ export function RecipientCard({
       setIsChooserOpen(false)
       onSelectContact(contact)
       transitionTimerRef.current = null
-    }, 220)
+    }, 180)
   }
 
   const handleDeselectContact = () => {
@@ -125,28 +154,33 @@ export function RecipientCard({
       setIsChooserOpen(false)
       onSelectContact(null)
       transitionTimerRef.current = null
-    }, 190)
+    }, 180)
   }
 
-  const chooserActive = !selectedContact && isChooserOpen
   const isLeavingChooser = leavingContactId !== null
   const applyRightFade = !showAll && !query.trim() && filteredContacts.length >= 5
 
   return (
-    <div className="relative">
+    <div
+      style={wrapperHeight !== undefined ? { height: `${wrapperHeight}px` } : undefined}
+      className="relative transition-[height] duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)]"
+    >
       <GlassAmbientBackdrop />
 
       {/* Base Send to Card (stays visible underneath frosted glass during Frame 2-4 expansion) */}
       <section
+        ref={baseCardRef}
         key={selectedContact ? 'selected-card-view' : 'unselected-card-view'}
         aria-label="Send money card"
         aria-hidden={chooserActive}
-        className={`ios-glass-card overflow-hidden rounded-[28px] px-4 pb-4 pt-4 transition-all duration-300 ease-out ${
-          chooserActive
-            ? 'pointer-events-none absolute inset-x-0 top-0 z-10 scale-[0.985] opacity-95 blur-[3px]'
-            : isClosingSelected
-              ? 'relative z-10 scale-[0.9] opacity-0'
-              : 'animate-card-reveal relative z-10 scale-100 opacity-100'
+        className={`ios-glass-card overflow-hidden rounded-[28px] px-4 pb-4 pt-4 transition-[transform,opacity,filter] duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform ${
+          chooserActive && !isClosingChooser
+            ? 'pointer-events-none absolute inset-x-0 top-0 z-10 scale-[0.985] opacity-95 blur-[3.5px]'
+            : chooserActive && isClosingChooser
+              ? 'pointer-events-none absolute inset-x-0 top-0 z-10 scale-100 opacity-100 blur-0'
+              : isClosingSelected
+                ? 'relative z-10 scale-[0.92] opacity-0'
+                : 'animate-card-reveal relative z-10 scale-100 opacity-100'
         }`}
       >
         {/* Top Send to row */}
@@ -175,7 +209,7 @@ export function RecipientCard({
                 disabled={sendStatus !== 'idle' || isClosingSelected || chooserActive}
                 onClick={() => onSelectContact(contact)}
                 title={`Send to ${contact.name}`}
-                className="rounded-full ring-2 ring-white transition-transform duration-150 hover:z-10 hover:scale-105 active:scale-90 disabled:pointer-events-none"
+                className="rounded-full ring-2 ring-white transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] hover:z-10 hover:scale-105 active:scale-90 disabled:pointer-events-none"
               >
                 <ContactAvatar
                   variant={contact.variant}
@@ -203,7 +237,7 @@ export function RecipientCard({
                 disabled={sendStatus !== 'idle' || isClosingSelected}
                 onClick={handleDeselectContact}
                 aria-label={`Deselect ${selectedContact.name}`}
-                className="absolute -right-0.5 -top-0.5 flex h-[19px] w-[19px] items-center justify-center rounded-full border-2 border-white bg-[#1C1C1E] text-white transition hover:scale-110 active:scale-90 disabled:opacity-40"
+                className="absolute -right-0.5 -top-0.5 flex h-[19px] w-[19px] items-center justify-center rounded-full border-2 border-white bg-[#1C1C1E] text-white transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] hover:scale-110 active:scale-90 disabled:opacity-40"
               >
                 <X className="h-2.5 w-2.5 stroke-[2.8]" />
               </button>
@@ -213,9 +247,9 @@ export function RecipientCard({
               type="button"
               onClick={handleOpenChooser}
               aria-label="Add recipient"
-              className="group rounded-full bg-[#E5E5E7] p-1.5 shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] transition-transform duration-150 hover:scale-105 active:scale-95"
+              className="group rounded-full bg-[#E5E5E7] p-1.5 shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] hover:scale-105 active:scale-90"
             >
-              <span className="flex h-[44px] w-[44px] items-center justify-center rounded-full bg-[#111111] text-white ring-1 ring-white/50 shadow-sm transition group-hover:bg-[#1C1C1E]">
+              <span className="flex h-[44px] w-[44px] items-center justify-center rounded-full bg-[#111111] text-white ring-1 ring-white/50 shadow-sm transition-colors duration-200 group-hover:bg-[#1C1C1E]">
                 <Plus className="h-5 w-5 stroke-[1.75]" />
               </span>
             </button>
@@ -238,13 +272,16 @@ export function RecipientCard({
       {/* Frosted Glass Choose Recipient Overlay expanding from the (+) button */}
       {chooserActive && (
         <section
+          ref={chooserCardRef}
           key="chooser-glass-overlay"
           aria-label="Choose recipient"
           style={{ transformOrigin: '86% 42%' }}
-          className={`ios-glass-chooser relative z-20 overflow-hidden rounded-[28px] px-4 pb-4 pt-4 transition-all duration-200 ease-out ${
-            isClosingChooser || isLeavingChooser
-              ? 'scale-[0.86] opacity-0'
-              : 'animate-glass-expand'
+          className={`ios-glass-chooser relative z-20 overflow-hidden rounded-[28px] px-4 pb-4 pt-4 transition-[transform,opacity] duration-[280ms] ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform ${
+            isClosingChooser
+              ? 'scale-[0.44] opacity-0'
+              : isLeavingChooser
+                ? 'scale-[0.9] opacity-0'
+                : 'animate-glass-expand'
           }`}
         >
           {/* Specular liquid-glass sheen + soft colorful bokeh refraction */}
@@ -259,7 +296,7 @@ export function RecipientCard({
           </div>
 
           <div
-            className={`transition-all duration-200 ease-out ${
+            className={`transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] ${
               isLeavingChooser ? 'scale-95 opacity-0' : ''
             }`}
           >
@@ -276,7 +313,7 @@ export function RecipientCard({
                 type="button"
                 onClick={handleCloseChooser}
                 aria-label="Close recipient chooser"
-                className="flex h-7 w-7 items-center justify-center rounded-full border border-white/80 bg-white/55 text-[#52525B] shadow-xs backdrop-blur-md transition hover:bg-white/80 hover:text-[#111111]"
+                className="flex h-7 w-7 items-center justify-center rounded-full border border-white/80 bg-white/55 text-[#52525B] shadow-xs backdrop-blur-md transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-white/80 hover:text-[#111111] active:scale-90"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -294,14 +331,14 @@ export function RecipientCard({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search name, @tag or phone"
                 aria-label="Search name, tag or phone"
-                className="h-10 w-full rounded-full border border-white/85 bg-white/60 pl-9.5 pr-9 text-[13px] text-[#111111] placeholder:text-[#71717A] ring-1 ring-black/[0.04] shadow-[inset_0_1px_2px_rgba(0,0,0,0.03),0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md transition focus:border-black/15 focus:bg-white/85 focus:outline-none"
+                className="h-10 w-full rounded-full border border-white/85 bg-white/60 pl-9.5 pr-9 text-[13px] text-[#111111] placeholder:text-[#71717A] ring-1 ring-black/[0.04] shadow-[inset_0_1px_2px_rgba(0,0,0,0.03),0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md transition-all duration-200 focus:border-black/15 focus:bg-white/85 focus:outline-none"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery('')}
                   aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-[#8E8E93] hover:bg-black/5 hover:text-[#111111]"
+                  className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-[#8E8E93] transition hover:bg-black/5 hover:text-[#111111] active:scale-90"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -316,7 +353,7 @@ export function RecipientCard({
               <button
                 type="button"
                 onClick={() => setShowAll((prev) => !prev)}
-                className="text-[12px] font-medium text-[#111111] transition hover:opacity-65"
+                className="text-[12px] font-medium text-[#111111] transition hover:opacity-65 active:scale-95"
               >
                 {showAll ? 'Show less' : 'See all'}
               </button>
@@ -340,14 +377,14 @@ export function RecipientCard({
                     type="button"
                     onClick={() => handleChooseContact(contact)}
                     style={{
-                      animationDelay: isLeavingChooser ? '0ms' : `${90 + idx * 65}ms`,
-                      transitionDelay: isLeavingChooser ? `${idx * 18}ms` : '0ms',
+                      animationDelay: isLeavingChooser ? '0ms' : `${85 + idx * 55}ms`,
+                      transitionDelay: isLeavingChooser ? `${idx * 14}ms` : '0ms',
                     }}
-                    className={`group flex w-[56px] shrink-0 flex-col items-center gap-1.5 transition-all duration-200 ease-out focus:outline-none ${
+                    className={`group flex w-[56px] shrink-0 flex-col items-center gap-1.5 transition-[transform,opacity,filter] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] focus:outline-none ${
                       isLeavingChooser
                         ? isPicked
-                          ? 'scale-110 opacity-0'
-                          : 'scale-[0.65] opacity-0 blur-[1px]'
+                          ? 'scale-105 opacity-0'
+                          : 'scale-[0.68] opacity-0 blur-[1px]'
                         : 'animate-face-stagger'
                     }`}
                   >
@@ -355,7 +392,7 @@ export function RecipientCard({
                       <ContactAvatar
                         variant={contact.variant}
                         name={contact.name}
-                        className="h-[48px] w-[48px] ring-1 ring-black/[0.07] transition-transform duration-150 group-hover:scale-105 group-active:scale-95"
+                        className="h-[48px] w-[48px] ring-1 ring-black/[0.07] transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-105 group-active:scale-90"
                       />
                     </div>
                     <span

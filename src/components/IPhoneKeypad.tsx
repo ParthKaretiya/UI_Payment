@@ -35,7 +35,7 @@ export function IPhoneKeypad({
                 disabled={disabled}
                 onClick={onBackspace}
                 aria-label="Backspace"
-                className="flex h-[52px] items-center justify-center rounded-2xl text-[#111111] transition duration-100 hover:bg-black/[0.04] active:scale-90 active:bg-black/[0.08] disabled:opacity-40"
+                className="flex h-[52px] items-center justify-center rounded-2xl text-[#111111] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-black/[0.04] active:scale-[0.88] active:bg-black/[0.08] disabled:opacity-40"
               >
                 <Delete className="h-[22px] w-[22px] stroke-[1.8]" />
               </button>
@@ -48,7 +48,7 @@ export function IPhoneKeypad({
               type="button"
               disabled={disabled}
               onClick={() => (key === '.' ? onDecimal() : onDigit(key))}
-              className="flex h-[52px] items-center justify-center rounded-2xl text-[27px] font-normal tracking-tight tabular-nums text-[#111111] transition duration-100 hover:bg-black/[0.04] active:scale-90 active:bg-black/[0.08] disabled:opacity-40"
+              className="flex h-[52px] items-center justify-center rounded-2xl text-[27px] font-normal tracking-tight tabular-nums text-[#111111] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-black/[0.04] active:scale-[0.88] active:bg-black/[0.08] disabled:opacity-40"
             >
               {key}
             </button>

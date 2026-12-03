@@ -166,7 +166,7 @@ export function SwipeToSend({
           style={{ opacity: Math.max(0, 1 - progress * 1.65) }}
         >
           <span
-            className={`whitespace-nowrap text-[13.5px] font-medium tracking-[-0.01em] ${
+            className={`whitespace-nowrap text-[13.5px] font-medium tracking-[-0.01em] transition-colors duration-200 ${
               disabled ? 'text-[#A1A1AA]' : 'text-white'
             }`}
           >
@@ -186,7 +186,7 @@ export function SwipeToSend({
       )}
 
       {status === 'sending' && (
-        <div className="pointer-events-none absolute inset-y-0 left-4 right-[80px] flex items-center justify-center">
+        <div className="animate-status-fade pointer-events-none absolute inset-y-0 left-4 right-[80px] flex items-center justify-center">
           <span className="relative z-10 whitespace-nowrap text-[13.5px] font-medium tracking-[-0.01em] text-white">
             Sending to {recipientFirstName}...
           </span>
@@ -194,7 +194,7 @@ export function SwipeToSend({
       )}
 
       {status === 'sent' && (
-        <div className="pointer-events-none absolute inset-y-0 left-4 right-[80px] flex items-center justify-center">
+        <div className="animate-status-fade pointer-events-none absolute inset-y-0 left-4 right-[80px] flex items-center justify-center">
           <div className="animate-check-pop relative z-10 flex items-center gap-2 text-white">
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[#111111]">
               <Check className="h-3.5 w-3.5 stroke-[2.8]" />
@@ -226,15 +226,15 @@ export function SwipeToSend({
           }
         }}
         style={{
-          transform: `translate3d(${effectiveX}px, 0, 0)`,
+          transform: `translate3d(${effectiveX}px, 0, 0) scale(${isDragging ? 1.03 : 1})`,
           transition: isDragging
-            ? 'none'
-            : 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
+            ? 'transform 40ms linear'
+            : 'transform 420ms cubic-bezier(0.32, 0.72, 0, 1)',
         }}
-        className={`relative z-10 flex h-[50px] w-[72px] shrink-0 touch-none items-center justify-center rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,0.18)] focus:outline-none ${
+        className={`relative z-10 flex h-[50px] w-[72px] shrink-0 touch-none items-center justify-center rounded-full bg-white shadow-[0_2px_10px_rgba(0,0,0,0.18)] will-change-transform focus:outline-none ${
           disabled || status !== 'idle'
             ? 'cursor-default'
-            : 'cursor-grab active:scale-[0.98] active:cursor-grabbing'
+            : 'cursor-grab active:cursor-grabbing'
         }`}
       >
         {status === 'sent' ? (
